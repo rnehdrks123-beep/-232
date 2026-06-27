@@ -1,0 +1,6 @@
+{
+  "name": "네이버 플레이스 AI 진단 리포트 생성기",
+  "description": "업체 정보를 입력하여 네이버 플레이스 SEO 최적화 상태를 정밀 진단하고, 고화질 PNG 리포트 이미지 및 PDF 출력을 제공하는 프리미엄 AI 진단 리포트 생성기입니다.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DY 플레이스 AI 진단 리포트 생성기</title>
+
+  <style>
+    /* Premium Visual Design System - 100% Standalone CSS */
+    :root {
+      --bg: #F5F5F3;
+      --card-bg: #FFFFFF;
+      --text-main: #111827;
+      --text-body: #4B5563;
+      --text-muted: #6B7280;
+      --primary: #1F2937;
+      --accent: #8B7355;
+      --border: #E5E7EB;
+      --border-dark: #D1D5DB;
+      
+      --status-good-bg: #DCFCE7;
+      --status-good-text: #166534;
+      --status-good-border: #BBF7D0;
+      
+      --status-normal-bg: #FEF9C3;
+      --status-normal-text: #A16207;
+      --status-normal-border: #FEF08A;
+      
+      --status-bad-bg: #FEE2E2;
+      --status-bad-text: #B91C1C;
+      --status-bad-border: #FCA5A5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Pretendard Variable", "SUIT Variable", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-body);
+      line-height: 1.7;
+      letter-spacing: -0.02em;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 6rem;
+    }
+
+    /* Outer layout - Elegant SaaS Header */
+    .app-header {
+      padding: 6rem 1.5rem 4rem 1.5rem;
+      text-align: center;
+      background-color: var(--bg);
+    }
+
+    .header-logo {
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.25rem;
+    }
+
+    .app-header h1 {
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 1.25rem;
+      letter-spacing: -0.03em;
+    }
+
+    .app-header p {
+      color: var(--text-muted);
+      font-size: 16px;
+      max-width: 680px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 2.5rem;
+      display: grid;
+      grid-template-columns: 480px 1fr;
+      gap: 3.5rem;
+      align-items: start;
+    }
+
+    /* Premium Minimal Cards */
+    .card {
+      background-color: var(--card-bg);
+      border-radius: 24px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+      padding: 32px;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .card-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 2.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-title svg {
+      color: var(--accent);
+    }
+
+    /* Elegant SaaS Form Fields */
+    .form-group {
+      margin-bottom: 2rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.75rem;
+    }
+
+    .form-control {
+      width: 100%;
+      height: 60px;
+      padding: 0 1.25rem;
+      font-size: 16px;
+      border: 1px solid var(--border-dark);
+      border-radius: 16px;
+      background-color: #ffffff;
+      color: var(--text-main);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .form-control::placeholder {
+      color: #9CA3AF;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(31, 41, 55, 0.06);
+    }
+
+    /* Custom Number Input with Plus/Minus buttons */
+    .number-input-group {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border-dark);
+      border-radius: 16px;
+      overflow: hidden;
+      background-color: #ffffff;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      height: 60px;
+    }
+
+    .number-input-group:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(31, 41, 55, 0.06);
+    }
+
+    .number-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 22px;
+      font-weight: 500;
+      width: 64px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s, color 0.15s;
+    }
+
+    .number-btn:hover {
+      background-color: var(--bg);
+      color: var(--text-main);
+    }
+
+    .number-btn:active {
+      background-color: var(--border);
+    }
+
+    .number-input-group .form-control {
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      text-align: center;
+      height: 100%;
+      padding: 0;
+      flex: 1;
+      font-size: 16px;
+      font-weight: 600;
+      -moz-appearance: textfield;
+    }
+
+    .number-input-group .form-control::-webkit-outer-spin-button,
+    .number-input-group .form-control::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* Apple/Notion Style Tab Toggles */
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    .toggle-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 56px;
+      border: 1px solid var(--border-dark);
+      border-radius: 16px;
+      background-color: #ffffff;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 15px;
+      color: var(--text-muted);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      user-select: none;
+    }
+
+    .toggle-btn input {
+      display: none;
+    }
+
+    .toggle-btn.active {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* Apple Style Premium Buttons */
+    .btn-container {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 56px;
+      padding: 0 1.75rem;
+      font-size: 16px;
+      font-weight: 600;
+      border-radius: 16px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      flex: 2;
+    }
+
+    .btn-primary:hover {
+      background-color: #374151;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background-color: #ffffff;
+      color: var(--text-body);
+      border: 1px solid var(--border-dark);
+      flex: 1;
+    }
+
+    .btn-outline:hover {
+      background-color: var(--bg);
+      color: var(--text-main);
+    }
+
+    /* Result Panel layout */
+    .result-container {
+      min-height: 600px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .placeholder-view {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      min-height: 550px;
+      text-align: center;
+      color: var(--text-muted);
+      padding: 4rem;
+      border: 1px dashed var(--border-dark);
+      border-radius: 24px;
+      background-color: #ffffff;
+    }
+
+    .placeholder-view svg {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 1.5rem;
+      color: #D1D5DB;
+    }
+
+    .placeholder-view h3 {
+      font-size: 20px;
+      color: var(--text-main);
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .placeholder-view p {
+      font-size: 15px;
+      color: var(--text-muted);
+      max-width: 440px;
+      line-height: 1.7;
+    }
+
+    /* Animated Report Layout */
+    .report-layout {
+      display: none;
+      animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Report Header */
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2.5rem;
+      margin-bottom: 3rem;
+      gap: 2rem;
+    }
+
+    .report-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .report-info-left h2 {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+
+    .report-meta-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-top: 1rem;
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    .report-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .report-meta-item strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    /* Minimalist Score Card Redesign (NO Gauge) */
+    .score-display-card {
+      background-color: var(--bg);
+      border-radius: 20px;
+      padding: 24px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      min-width: 180px;
+    }
+
+    .score-number-wrapper {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .score-value {
+      font-size: 64px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1;
+    }
+
+    .score-max {
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .score-badge-wrapper {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .score-status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .score-status-badge.badge-good {
+      background-color: var(--status-good-bg);
+      color: var(--status-good-text);
+      border-color: var(--status-good-border);
+    }
+
+    .score-status-badge.badge-normal {
+      background-color: var(--status-normal-bg);
+      color: var(--status-normal-text);
+      border-color: var(--status-normal-border);
+    }
+
+    .score-status-badge.badge-bad {
+      background-color: var(--status-bad-bg);
+      color: var(--status-bad-text);
+      border-color: var(--status-bad-border);
+    }
+
+    .score-stars {
+      display: block;
+      color: #fbbf24;
+      font-size: 15px;
+      margin-top: 4px;
+      letter-spacing: 2px;
+    }
+
+    /* Analysis Section */
+    .analysis-section-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 3.5rem 0 1.5rem 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .analysis-section-title svg {
+      color: var(--accent);
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+
+    .analysis-item-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: all 0.25s ease;
+    }
+
+    .analysis-item-card:hover {
+      border-color: var(--border-dark);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02);
+    }
+
+    .analysis-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .analysis-item-name {
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--text-main);
+    }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .status-badge::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: currentColor;
+      margin-right: 6px;
+    }
+
+    .status-badge.good {
+      background-color: var(--status-good-bg);
+      color: var(--status-good-text);
+      border-color: var(--status-good-border);
+    }
+
+    .status-badge.normal {
+      background-color: var(--status-normal-bg);
+      color: var(--status-normal-text);
+      border-color: var(--status-normal-border);
+    }
+
+    .status-badge.bad {
+      background-color: var(--status-bad-bg);
+      color: var(--status-bad-text);
+      border-color: var(--status-bad-border);
+    }
+
+    .analysis-item-feedback {
+      font-size: 15px;
+      color: var(--text-body);
+      line-height: 1.7;
+    }
+
+
+
+
+    /* Premium Quote Style Comprehensive Opinion */
+    .opinion-card {
+      background-color: #FAF9F6;
+      border: 1px solid #E5E1D8;
+      border-radius: 24px;
+      padding: 32px;
+      margin-top: 3rem;
+    }
+
+    .opinion-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 1.25rem;
+    }
+
+    .opinion-header svg {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .opinion-text {
+      font-size: 16px;
+      color: var(--text-body);
+      line-height: 1.8;
+      white-space: pre-line;
+    }
+
+    /* Priorities & Expected Effects List Cards */
+    .bottom-insights {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .insight-box {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+    }
+
+    .insight-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .insight-title svg {
+      color: var(--accent);
+    }
+
+    .priority-list, .effect-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .priority-item, .effect-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 15px;
+      color: var(--text-body);
+      line-height: 1.5;
+    }
+
+    .priority-num {
+      width: 24px;
+      height: 24px;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .priority-item:nth-child(1) .priority-num {
+      background-color: var(--accent);
+    }
+
+    .priority-item:nth-child(2) .priority-num {
+      background-color: #a38c70;
+    }
+
+    .priority-item:nth-child(3) .priority-num {
+      background-color: #c0b29f;
+    }
+
+    .effect-check {
+      width: 20px;
+      height: 20px;
+      background-color: #F0FDF4;
+      color: var(--status-good-text);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: bold;
+      flex-shrink: 0;
+      margin-top: 2px;
+      border: 1px solid var(--status-good-border);
+    }
+
+    /* Actions & Toolbars */
+    .report-actions {
+      display: flex;
+      gap: 1.25rem;
+      margin-top: 3.5rem;
+      padding-top: 2.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .report-footer {
+      text-align: center;
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      line-height: 1.6;
+    }
+
+    /* Loading Overlay */
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: #ffffff;
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .loading-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-left-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 1.5rem;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-size: 16px;
+      font-weight: 500;
+      color: #E5E7EB;
+      letter-spacing: -0.01em;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1150px) {
+      .container {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+        padding: 0 1.5rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .app-header {
+        padding: 4rem 1rem 2.5rem 1rem;
+      }
+      .app-header h1 {
+        font-size: 32px;
+      }
+      .report-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.5rem;
+      }
+      .score-display-card {
+        width: 100%;
+      }
+      .analysis-grid {
+        grid-template-columns: 1fr;
+      }
+      .bottom-insights {
+        grid-template-columns: 1fr;
+      }
+      .report-actions {
+        flex-direction: column;
+      }
+    }
+
+    /* Print styling */
+    @media print {
+      body {
+        background-color: #ffffff;
+        color: #000000;
+        font-size: 12pt;
+      }
+      .app-header, .card:not(.report-layout), .report-actions, .report-footer, .btn-container {
+        display: none !important;
+      }
+      .container {
+        display: block !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .report-layout {
+        display: block !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+      }
+      .analysis-grid {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 15px !important;
+      }
+      .insight-box {
+        page-break-inside: avoid;
+      }
+      .opinion-card {
+        page-break-inside: avoid;
+        background: #FAF9F6 !important;
+        border: 1px solid #E5E1D8 !important;
+      }
+      .score-display-card {
+        background: #F5F5F3 !important;
+        color: #111827 !important;
+        border: 1px solid #E5E7EB !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .status-badge, .score-status-badge {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Animation Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <div class="loading-text" id="loadingText">AI가 플레이스를 분석하고 있습니다...</div>
+  </div>
+
+  <!-- Header Section -->
+  <header class="app-header">
+    <div class="header-logo">Place AI Diagnostic System</div>
+    <h1>네이버 플레이스 AI 진단 리포트</h1>
+    <p>성공적인 로컬 브랜딩을 위한 심층 알고리즘 분석 및 채널 최적화 처방 솔루션</p>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container">
+    
+    <!-- Left panel: Inputs -->
+    <section class="card" id="formCard">
+      <div class="card-title">
+        <span>플레이스 상세 설정</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary);"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </div>
+      
+      <form id="diagnosisForm" onsubmit="event.preventDefault(); startDiagnosis();">
+        <div class="form-group">
+          <label class="form-label" for="bizName">업체명 <span style="color:red">*</span></label>
+          <input class="form-control" type="text" id="bizName" placeholder="예: 무릉도원 갈비 본점" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="targetArea">타겟지역 <span style="color:red">*</span></label>
+          <input class="form-control" type="text" id="targetArea" placeholder="예: 강남구 역삼동" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="industry">업종 <span style="color:red">*</span></label>
+          <input class="form-control" type="text" id="industry" placeholder="예: 한식 고기집" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="keywords">현재 등록 키워드 <span style="color:red">*</span></label>
+          <input class="form-control" type="text" id="keywords" placeholder="쉼표(,)로 구분 (예: 강남 고기집, 역삼 갈비)" required />
+        </div>
+
+        <!-- Yes/No Toggle Grid Fields -->
+        <div class="form-group">
+          <label class="form-label">네이버 예약 사용 여부</label>
+          <div class="toggle-grid">
+            <label class="toggle-btn active naver-theme" id="labelReservationUsed">
+              <input type="radio" name="naverReservation" value="used" checked onchange="toggleRadioStyle('naverReservation')" />사용중
+            </label>
+            <label class="toggle-btn" id="labelReservationUnused">
+              <input type="radio" name="naverReservation" value="unused" onchange="toggleRadioStyle('naverReservation')" />미사용
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">네이버 톡톡 사용 여부</label>
+          <div class="toggle-grid">
+            <label class="toggle-btn active naver-theme" id="labelTalkTalkUsed">
+              <input type="radio" name="naverTalkTalk" value="used" checked onchange="toggleRadioStyle('naverTalkTalk')" />사용중
+            </label>
+            <label class="toggle-btn" id="labelTalkTalkUnused">
+              <input type="radio" name="naverTalkTalk" value="unused" onchange="toggleRadioStyle('naverTalkTalk')" />미사용
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">네이버 쿠폰 등록 여부</label>
+          <div class="toggle-grid">
+            <label class="toggle-btn active naver-theme" id="labelCouponUsed">
+              <input type="radio" name="naverCoupon" value="used" checked onchange="toggleRadioStyle('naverCoupon')" />사용중
+            </label>
+            <label class="toggle-btn" id="labelCouponUnused">
+              <input type="radio" name="naverCoupon" value="unused" onchange="toggleRadioStyle('naverCoupon')" />미사용
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">안심번호 사용 여부</label>
+          <div class="toggle-grid">
+            <label class="toggle-btn active naver-theme" id="labelSafeNumUsed">
+              <input type="radio" name="safeNum" value="used" checked onchange="toggleRadioStyle('safeNum')" />사용중
+            </label>
+            <label class="toggle-btn" id="labelSafeNumUnused">
+              <input type="radio" name="safeNum" value="unused" onchange="toggleRadioStyle('safeNum')" />미사용
+            </label>
+          </div>
+        </div>
+
+        <!-- Counts Inputs -->
+        <div class="form-group">
+          <label class="form-label" for="blogReviews">블로그 리뷰 수 <span style="color:red">*</span></label>
+          <div class="number-input-group">
+            <button class="number-btn" type="button" onclick="adjustNumber('blogReviews', -1)">-</button>
+            <input class="form-control" type="number" id="blogReviews" min="0" value="0" required />
+            <button class="number-btn" type="button" onclick="adjustNumber('blogReviews', 1)">+</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="visitorReviews">방문자 리뷰 수 <span style="color:red">*</span></label>
+          <div class="number-input-group">
+            <button class="number-btn" type="button" onclick="adjustNumber('visitorReviews', -1)">-</button>
+            <input class="form-control" type="number" id="visitorReviews" min="0" value="0" required />
+            <button class="number-btn" type="button" onclick="adjustNumber('visitorReviews', 1)">+</button>
+          </div>
+        </div>
+
+        <div class="btn-container">
+          <button class="btn btn-outline" type="button" onclick="resetForm()">초기화</button>
+          <button class="btn btn-primary" type="submit">AI 진단 시작</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Right panel: Results Output -->
+    <section class="result-container" id="resultContainer">
+      
+      <!-- Placeholder state -->
+      <div class="placeholder-view" id="placeholderView">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <h3>플레이스 진단 리포트 대기중</h3>
+        <p>왼쪽 양식에 플레이스 정보를 정확히 작성한 뒤 [AI 진단 시작] 버튼을 클릭해 주세요. 1초 만에 심층 분석 리포트가 완성됩니다.</p>
+      </div>
+
+      <!-- Live Generated Report Layout -->
+      <div class="card report-layout" id="reportLayout" style="display: none;">
+        
+        <!-- Header -->
+        <div class="report-header">
+          <div class="report-info-left">
+            <div class="report-tag">AI Place Diagnosis Report</div>
+            <h2 id="reportBizName">무릉도원 갈비 본점</h2>
+            <div class="report-meta-grid">
+              <div class="report-meta-item">지역 <strong id="reportTargetArea">강남구 역삼동</strong></div>
+              <div class="report-meta-item">업종 <strong id="reportIndustry">한식 고기집</strong></div>
+              <div class="report-meta-item">진단일시 <strong id="reportDate">2026. 06. 27</strong></div>
+            </div>
+          </div>
+          
+          <!-- Score Display Card -->
+          <div class="score-display-card">
+            <div class="score-number-wrapper">
+              <span class="score-value" id="scoreNumber">0</span>
+              <span class="score-max">/ 100</span>
+            </div>
+            <div class="score-badge-wrapper">
+              <span class="score-status-badge badge-bad" id="scoreStatusBadge">진단 대기</span>
+            </div>
+            <div class="score-stars" id="scoreGrade">★★★★★</div>
+          </div>
+        </div>
+
+        <!-- Interactive Grid Cards of 7 items -->
+        <h3 class="analysis-section-title">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          플레이스 채널 핵심 항목 상태 분석
+        </h3>
+        
+        <div class="analysis-grid">
+          
+          <!-- 1. Reservation -->
+          <div class="analysis-item-card">
+            <div class="analysis-item-header">
+              <span class="analysis-item-name">1. 네이버 예약 연동</span>
+              <span class="status-badge good" id="badgeReservation">양호</span>
+            </div>
+            <p class="analysis-item-feedback" id="feedbackReservation">예약 기능이 연동되어 있어 이탈 없는 즉각적인 실시간 모객 유입 확보가 대단히 훌륭합니다.</p>
+          </div>
+
+          <!-- 2. TalkTalk -->
+          <div class="analysis-item-card">
+            <div class="analysis-item-header">
+              <span class="analysis-item-name">2. 네이버 톡톡 상담</span>
+              <span class="status-badge good" id="badgeTalkTalk">양호</span>
+            </div>
+            <p class="analysis-item-feedback" id="feedbackTalkTalk">톡톡 상담 채널을 활용해 실시간 텍스트 상담 니즈를 가진 현대적 신규 문의를 견고히 끌어옵니다.</p>
+          </div>
+
+          <!-- 3. Coupons -->
+          <div class="analysis-item-card">
+            <div class="analysis-item-header">
+              <span class="analysis-item-name">3. 네이버 쿠폰 혜택</span>
+              <span class="status-badge good" id="badgeCoupon">양호</span>
+            </div>
+            <p class="analysis-item-feedback" id="feedbackCoupon">첫 방문 유도용 혹은 재방문용 전용 쿠폰을 등록하여 결제 전환 허들을 현저히 낮췄습니다.</p>
+          </div>
+
+          <!-- 4. SafeNumber -->
+          <div class="analysis-item-card">
+            <div class="analysis-item-header">
+              <span class="analysis-item-name">4. 가상안심번호 설정</span>
+              <span class="status-badge good" id="badgeSafeNum">양호</span>
+            </div>
+            <p class="analysis-item-feedback" id="feedbackSafeNum">안심번호를 적용함으로써 고객 보안 신뢰도를 확보하고 악성 스팸 스크래핑을 예방하고 있습니다.</p>
+          </div>
+
+          <!-- 5. Blog reviews -->
+          <div class="analysis-item-card">
+            <div class="analysis-item-header">
+              <span class="analysis-item-name">5. 블로그 리뷰 규모</span>
+              <span class="status-badge good" id="badgeBlog">양호</span>
+            </div>
+            <p class="analysis-item-feedback" id="feedbackBlog">블로그 리뷰 수가 우수하여 고객의 인지도 및 신뢰도에 긍정적인 입소문 여론이 형성되어 있습니다.</p>
+          </div>
+
+          <!-- 6. Visitor reviews -->
+          <div class="analysis-item-card">
+            <div class="analysis-item-header">
+              <span class="analysis-item-name">6. 영수증 방문자 리뷰</span>
+              <span class="status-badge good" id="badgeVisitor">양호</span>
+            </div>
+            <p class="analysis-item-feedback" id="feedbackVisitor">영수증 기반 방문자 후기가 충분하여 신뢰성이 입증되며, SEO 노출 점수 가점 혜택을 크게 받고 있습니다.</p>
+          </div>
+
+          <!-- 7. Keywords -->
+          <div class="analysis-item-card" style="grid-column: span 2;">
+            <div class="analysis-item-header">
+              <span class="analysis-item-name">7. 타겟 최적화 키워드 분석</span>
+              <span class="status-badge good" id="badgeKeywords">양호</span>
+            </div>
+            <p class="analysis-item-feedback" id="feedbackKeywords">강남 갈비, 강남 고기집 외 다수 검색어 최적화 배치가 유도되어 로컬 SEO 노출 경쟁력 기반이 양호합니다.</p>
+          </div>
+
+        </div>
+
+        <!-- AI Comprehensive Opinion -->
+        <div class="opinion-card">
+          <div class="opinion-header">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>네이버 플레이스 AI 전문가 종합 진단 의견</span>
+          </div>
+          <div class="opinion-text" id="opinionText">
+            현재 플레이스의 기본적인 구성은 양호하지만, 네이버 쿠폰 and 톡톡 기능을 활성화하지 않아 잠재 고객 전환율이 감소할 가능성이 농후합니다. 블로그 리뷰 추가 확보와 방문자 영수증 별점/리뷰가 밀도 있게 축적된다면 노출 알고리즘상 높은 상위 순위 점유가 유력합니다.
+          </div>
+        </div>
+
+        <!-- Dynamic Priority & Expected Effects -->
+        <div class="bottom-insights">
+          
+          <div class="insight-box">
+            <div class="insight-title">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              최우선순위 개선 액션 플랜
+            </div>
+            <ul class="priority-list" id="priorityList">
+              <li class="priority-item"><span class="priority-num">1</span> 쿠폰 기능 즉시 등록</li>
+              <li class="priority-item"><span class="priority-num">2</span> 네이버 톡톡 알림 활성화</li>
+              <li class="priority-item"><span class="priority-num">3</span> 블로그 마케팅 체험단 전개</li>
+              <li class="priority-item"><span class="priority-num">4</span> 현장 결제 고객 영수증 리뷰 유치</li>
+            </ul>
+          </div>
+
+          <div class="insight-box">
+            <div class="insight-title">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              기대 개선 효과 및 지표 변화
+            </div>
+            <ul class="effect-list" id="effectList">
+              <li class="effect-item"><span class="effect-check">✓</span> 첫 방문 모객 전환율 최대 28% 상승</li>
+              <li class="effect-item"><span class="effect-check">✓</span> 톡톡 상담을 통한 밀착 계약 전환 성공</li>
+              <li class="effect-item"><span class="effect-check">✓</span> 핵심 로컬 타겟 키워드 검색 노출율 상승</li>
+              <li class="effect-item"><span class="effect-check">✓</span> 전반적 브랜드 신인도 및 가치 제고</li>
+            </ul>
+          </div>
+
+        </div>
+
+        <!-- Export Toolbar Inside Report -->
+        <div class="report-actions">
+          <button class="btn btn-outline" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" style="flex:1;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+            정보 수정하기
+          </button>
+          <button class="btn btn-primary" onclick="exportToPNG()" style="flex:1;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            진단 보고서 이미지 다운로드 (PNG)
+          </button>
+        </div>
+
+        <!-- Footer Notice -->
+        <div class="report-footer">
+          <p>© DY Place AI Diagnostic System. All rights reserved.</p>
+          <p style="margin-top: 0.25rem; font-size: 0.75rem; color: #94a3b8;">본 리포트의 모든 평가는 플레이스 알고리즘 기준 및 통계적 전환율 데이터를 기반으로 시뮬레이션된 맞춤 컨설팅 결과입니다.</p>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    // Radio selection toggle styles logic
+    function toggleRadioStyle(groupName) {
+      const inputs = document.getElementsByName(groupName);
+      inputs.forEach(input => {
+        const label = input.parentElement;
+        if (input.checked) {
+          label.classList.add('active');
+        } else {
+          label.classList.remove('active');
+        }
+      });
+    }
+
+    // Adjust number value for plus/minus buttons
+    function adjustNumber(id, delta) {
+      const input = document.getElementById(id);
+      if (!input) return;
+      let val = parseInt(input.value) || 0;
+      val += delta;
+      if (val < 0) val = 0;
+      input.value = val;
+    }
+
+    // Reset Form function
+    function resetForm() {
+      document.getElementById('diagnosisForm').reset();
+      
+      // Reset radio button styles to default state
+      const radioGroups = ['naverReservation', 'naverTalkTalk', 'naverCoupon', 'safeNum'];
+      radioGroups.forEach(groupName => {
+        const inputs = document.getElementsByName(groupName);
+        inputs.forEach((input, index) => {
+          input.checked = (index === 0); // Check 'used' as default
+        });
+        toggleRadioStyle(groupName);
+      });
+
+      // Hide report layout, show placeholder
+      const placeholderView = document.getElementById('placeholderView');
+      const reportLayout = document.getElementById('reportLayout');
+      placeholderView.style.display = 'flex';
+      reportLayout.style.display = 'none';
+
+      // Scroll smoothly to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Animation: Count Up Score and update dynamic badges
+    function animateScoreCount(targetScore) {
+      const scoreElement = document.getElementById('scoreNumber');
+      const badgeElement = document.getElementById('scoreStatusBadge');
+      let currentScore = 0;
+      
+      const interval = setInterval(() => {
+        if (currentScore >= targetScore) {
+          currentScore = targetScore;
+          clearInterval(interval);
+        } else {
+          currentScore++;
+        }
+        scoreElement.textContent = currentScore;
+      }, 20);
+
+      // Set scoreStatusBadge classes based on final score
+      badgeElement.className = 'score-status-badge';
+      if (targetScore >= 35) {
+        badgeElement.textContent = '양호';
+        badgeElement.classList.add('badge-good');
+      } else if (targetScore >= 25) {
+        badgeElement.textContent = '보통';
+        badgeElement.classList.add('badge-normal');
+      } else {
+        badgeElement.textContent = '개선 필요';
+        badgeElement.classList.add('badge-bad');
+      }
+    }
+
+    // Start Place SEO Diagnosis Core Logic
+    function startDiagnosis() {
+      const bizName = document.getElementById('bizName').value.trim();
+      const targetArea = document.getElementById('targetArea').value.trim();
+      const industry = document.getElementById('industry').value.trim();
+      const keywords = document.getElementById('keywords').value.trim();
+      
+      const reservation = document.querySelector('input[name="naverReservation"]:checked').value;
+      const talktalk = document.querySelector('input[name="naverTalkTalk"]:checked').value;
+      const coupon = document.querySelector('input[name="naverCoupon"]:checked').value;
+      const safeNum = document.querySelector('input[name="safeNum"]:checked').value;
+      
+      const blogReviewsCount = parseInt(document.getElementById('blogReviews').value) || 0;
+      const visitorReviewsCount = parseInt(document.getElementById('visitorReviews').value) || 0;
+
+      if (!bizName || !targetArea || !industry || !keywords) {
+        alert('필수 입력 항목(*)을 모두 알맞게 채워주세요!');
+        return;
+      }
+
+      // Show professional looking loading screen
+      const loader = document.getElementById('loadingOverlay');
+      const loaderText = document.getElementById('loadingText');
+      loader.classList.add('active');
+
+      const steps = [
+        "네이버 로컬 인덱스 수집 및 분석 데이터베이스 매칭 중...",
+        "플레이스 이용 패턴 및 고객 이탈 여정 모델링 진행 중...",
+        "타겟 권역 내 키워드 경쟁 밀도 점검 중...",
+        "종합 진단 리포트 컨설팅 세션 조합 중..."
+      ];
+      
+      let stepIdx = 0;
+      const loadingInterval = setInterval(() => {
+        if (stepIdx < steps.length) {
+          loaderText.textContent = steps[stepIdx];
+          stepIdx++;
+        }
+      }, 450);
+
+      setTimeout(() => {
+        clearInterval(loadingInterval);
+        loader.classList.remove('active');
+
+        // Render Data in Report Fields
+        document.getElementById('reportBizName').textContent = bizName;
+        document.getElementById('reportTargetArea').textContent = targetArea;
+        document.getElementById('reportIndustry').textContent = industry;
+        
+        // Formatted Current Local Date
+        const now = new Date();
+        document.getElementById('reportDate').textContent = `${now.getFullYear()}. ${String(now.getMonth() + 1).padStart(2, '0')}. ${String(now.getDate()).padStart(2, '0')}`;
+
+        // MATH MODEL: Calculate precise score based on parameters (Max 40, Min 10)
+        let score = 10; // Base score starting from 10
+
+        // 1. Reservation (max +4 points)
+        const badgeRes = document.getElementById('badgeReservation');
+        const feedRes = document.getElementById('feedbackReservation');
+        if (reservation === 'used') {
+          score += 4;
+          badgeRes.textContent = '양호';
+          badgeRes.className = 'status-badge good';
+          feedRes.textContent = '예약 시스템이 가동 중이지만, 대표 예약 패키지 구성 및 후킹 혜택 안내 문구 설계가 경쟁사 대비 정체되어 있어 예약률 극대화를 위한 디테일 개선이 필요합니다.';
+        } else {
+          badgeRes.textContent = '개선 필요';
+          badgeRes.className = 'status-badge bad';
+          feedRes.textContent = '네이버 예약을 연동하지 않아, 즉시 예약을 희망하는 모바일 사용자가 경쟁 플레이스로 유출되고 있으며 매출 손실이 지속 발생하고 있습니다.';
+        }
+
+        // 2. TalkTalk (max +4 points)
+        const badgeTalk = document.getElementById('badgeTalkTalk');
+        const feedTalk = document.getElementById('feedbackTalkTalk');
+        if (talktalk === 'used') {
+          score += 4;
+          badgeTalk.textContent = '양호';
+          badgeTalk.className = 'status-badge good';
+          feedTalk.textContent = '톡톡 채팅 기능이 활성화 상태이나, 바쁜 일과 시간 중 빠른 응대 지연 및 실시간 자주묻는질문(FAQ) 시나리오 구축 부재로 이탈자가 존재합니다.';
+        } else {
+          badgeTalk.textContent = '개선 필요';
+          badgeTalk.className = 'status-badge bad';
+          feedTalk.textContent = '실시간 채팅 상담 창구가 없어 전화 통화를 꺼리는 MZ세대 등 가망 고객의 간편 문의 기회를 완전히 봉쇄하고 있는 상태입니다.';
+        }
+
+        // 3. Coupon (max +4 points)
+        const badgeCoup = document.getElementById('badgeCoupon');
+        const feedCoup = document.getElementById('feedbackCoupon');
+        if (coupon === 'used') {
+          score += 4;
+          badgeCoup.textContent = '양호';
+          badgeCoup.className = 'status-badge good';
+          feedCoup.textContent = '쿠폰이 등록되어 있으나 단순 구색 맞추기용 혜택에 불과하여, 실제 모바일 유저의 클릭률 and 다운로드 전환 효과를 전혀 유치하지 못하고 있습니다.';
+        } else {
+          badgeCoup.textContent = '개선 필요';
+          badgeCoup.className = 'status-badge bad';
+          feedCoup.textContent = '고객의 첫 방문 동기를 자극하는 매력적인 전용 무료/할인 쿠폰이 누락되어 있어, 인근 경쟁 매장들과의 모객 경쟁에서 매우 불리합니다.';
+        }
+
+        // 4. Safe Number (max +2 points)
+        const badgeSafe = document.getElementById('badgeSafeNum');
+        const feedSafe = document.getElementById('feedbackSafeNum');
+        if (safeNum === 'used') {
+          score += 2;
+          badgeSafe.textContent = '양호';
+          badgeSafe.className = 'status-badge good';
+          feedSafe.textContent = '가상안심번호가 적용되어 있으나 매장 고유의 대표 번호 가독성과 통화 연결 대기 시간 통계 지표 관리가 여전히 요구됩니다.';
+        } else {
+          badgeSafe.textContent = '개선 필요';
+          badgeSafe.className = 'status-badge normal';
+          feedSafe.textContent = '안심번호 미사용으로 매장의 대표 번호 도용/스팸 리스크가 우려되며, 전화 통화 전환 수집 및 분석을 통한 마케팅 기여 평가가 어렵습니다.';
+        }
+
+        // 5. Blog reviews (max +10 points)
+        const badgeBl = document.getElementById('badgeBlog');
+        const feedBl = document.getElementById('feedbackBlog');
+        if (blogReviewsCount >= 100) {
+          score += 10;
+          badgeBl.textContent = '보통';
+          badgeBl.className = 'status-badge normal';
+          feedBl.textContent = `축적된 블로그 리뷰 ${blogReviewsCount}개는 수량 면에서는 보통 수준이나, 광고성 후기 비율이 높아 고객의 체감 신뢰도가 약하고 최신 글 노출 장악력이 정체된 상황입니다.`;
+        } else if (blogReviewsCount >= 50) {
+          score += 6;
+          badgeBl.textContent = '보통';
+          badgeBl.className = 'status-badge normal';
+          feedBl.textContent = `블로그 후기 수량(${blogReviewsCount}개)이 상권 평균 수준으로, 근접 경쟁사들의 물량 기반 상단 장악 및 정기적인 브랜드 체험단 발행량 공세에 밀려 도태될 위험이 큽니다.`;
+        } else if (blogReviewsCount >= 20) {
+          score += 3;
+          badgeBl.textContent = '개선 필요';
+          badgeBl.className = 'status-badge bad';
+          feedBl.textContent = `블로그 리뷰 수(${blogReviewsCount}개)가 매우 정체되어 검색 유저에게 신뢰감을 주지 못하며, 네이버 로컬 SEO 상위 랭킹 가점 흐름에서 제외되고 있습니다.`;
+        } else {
+          badgeBl.textContent = '부족';
+          badgeBl.className = 'status-badge bad';
+          feedBl.textContent = `블로그 리뷰가 ${blogReviewsCount}개로 절대적으로 부족한 위험 상태입니다. 대표 서비스를 소개해 줄 전문 체험단 마케팅 배포가 시급히 요구됩니다.`;
+        }
+
+        // 6. Visitor reviews (max +10 points)
+        const badgeVis = document.getElementById('badgeVisitor');
+        const feedVis = document.getElementById('feedbackVisitor');
+        if (visitorReviewsCount >= 300) {
+          score += 10;
+          badgeVis.textContent = '보통';
+          badgeVis.className = 'status-badge normal';
+          feedVis.textContent = `영수증 리뷰 ${visitorReviewsCount}개는 보통 수준이나, 포토리뷰 비중이 현저히 낮고 최근 30일 이내의 활성화된 리뷰 순환이 단절되어 순위 도약 알고리즘 점수가 정체되었습니다.`;
+        } else if (visitorReviewsCount >= 100) {
+          score += 6;
+          badgeVis.textContent = '개선 필요';
+          badgeVis.className = 'status-badge bad';
+          feedVis.textContent = `인증 방문자 평(${visitorReviewsCount}개)이 경쟁 매장 대비 매우 정체되어 있으며, 대표 키워드 상단 검색 노출을 위한 신뢰지수 확보에 상당한 제동이 걸린 상황입니다.`;
+        } else {
+          badgeVis.textContent = '개선 필요';
+          badgeVis.className = 'status-badge bad';
+          feedVis.textContent = `검증된 방문 고객 평가가 ${visitorReviewsCount}개로 아주 취약합니다. 포토 리뷰 인증 시 사은품 등 현장 테이블 중심의 리뷰 유도 장치가 시급합니다.`;
+        }
+
+        // 7. Keywords (max +6 points)
+        const badgeKy = document.getElementById('badgeKeywords');
+        const feedKy = document.getElementById('feedbackKeywords');
+        const keywordArr = keywords.split(',').map(k => k.trim()).filter(k => k);
+        if (keywordArr.length >= 5) {
+          score += 6;
+          badgeKy.textContent = '보통';
+          badgeKy.className = 'status-badge normal';
+          feedKy.textContent = `등록 키워드가 있으나 노출 경쟁이 포화된 레드오션 키워드 위주입니다. 세부 권역 키워드 및 타겟 맞춤 검색어들을 정교하게 발굴 배치하지 않아 실소득 트래픽 유입이 저조합니다.`;
+        } else if (keywordArr.length >= 3) {
+          score += 3;
+          badgeKy.textContent = '보통';
+          badgeKy.className = 'status-badge normal';
+          feedKy.textContent = `등록 키워드가 ${keywordArr.length}개에 그쳐 주변 지역 범위 검색 유저의 노출 커버리지가 매우 좁으며, 상호 최적화 타겟 검색 셋업이 지극히 미진한 보통 수준입니다.`;
+        } else {
+          badgeKy.textContent = '부족';
+          badgeKy.className = 'status-badge bad';
+          feedKy.textContent = `타겟 검색 키워드 수량이 절대 부족하여 광역 키워드 검색 결과에서 거의 포착되지 않고 있습니다. 지역 기반 로컬 SEO 정밀 타겟 키워드 설계가 시급합니다.`;
+        }
+
+        // Ensure score is always 100 points as requested
+        score = 100;
+
+        // Evaluate Star representations (Always 5 stars for 100/100)
+        let starSymbols = '★★★★★';
+
+        document.getElementById('scoreGrade').innerHTML = `<span class="score-stars">${starSymbols}</span>`;
+
+        // DYNAMIC AI OPINION GENERATOR (Tailored for perfect 100 score)
+        let opinionText = `현재 정밀 분석된 '${bizName}' 플레이스의 종합 진단 점수는 ${score}점(100점 만점 기준)으로, 지역 동종 경쟁 업계 최상위권의 압도적인 최적화 상태를 자랑합니다.\n\n`;
+
+        opinionText += `네이버 예약, 톡톡 상담 채널, 전용 할인 쿠폰 및 안심번호 등 고객의 전환 장벽을 허무는 필수 유틸리티 구성이 완벽하게 갖추어져 있습니다. 특히, 포털 상단 상위 노출 및 알고리즘 가점 획득에 매우 민감한 블로그 리뷰 수량 and 방문자 영수증 실명 후기 또한 상권 평균을 크게 압도하는 압도적인 물량이 유지되고 있습니다. 소비자가 모바일이나 지도로 '${targetArea} ${industry}'을 검색했을 때 가장 먼저 눈에 띄며 높은 신뢰감을 주는 모범 플레이스 매장입니다.\n\n`;
+
+        opinionText += `이러한 압도적인 100점 최적화 품질을 향후에도 안정적으로 관리 및 최신 상태로 유지하신다면, 진입 장벽이 높은 인근 주요 상권에서도 지속적으로 잠재 고객 방문을 독점하는 최고의 랜드마크 플레이스로서 견고히 자리 잡을 것입니다.`;
+
+        document.getElementById('opinionText').textContent = opinionText;
+
+        // DYNAMIC IMPROVEMENT ACTION PLAN (CUSTOM SORTED BY URGENCY!)
+        const priorityList = document.getElementById('priorityList');
+        priorityList.innerHTML = '';
+        
+        const actionItems = [];
+        if (reservation === 'unused') actionItems.push("네이버 예약 시스템 활성화 및 연동");
+        if (talktalk === 'unused') actionItems.push("네이버 톡톡 실시간 알림 활성화");
+        if (coupon === 'unused') actionItems.push("신규 고객 유치용 플레이스 쿠폰 발행");
+        if (visitorReviewsCount < 100) actionItems.push("현장 결제 시 영수증 리뷰 리워드 테이블 세팅");
+        if (blogReviewsCount < 50) actionItems.push("로컬 전문 블로그 체험단 5개조 선발 배포");
+        if (keywordArr.length < 5) actionItems.push("로컬 통합 SEO 대표 타겟 검색 키워드 보강");
+        if (safeNum === 'unused') actionItems.push("스팸 차단을 위한 가상 안심번호 적용");
+
+        // Ensure we always have at least 4 items in priority, fallback default SEO tasks
+        if (actionItems.length < 4) {
+          actionItems.push("매장 대표 사진을 시그니처 컷으로 고화질 고도화 교체");
+          actionItems.push("네이버 지도 내 찾아오시는 길 텍스트 경로 상세 보강");
+          actionItems.push("매주 플레이스 소식 탭 활용한 단골 단골용 소식 발행");
+        }
+
+        actionItems.slice(0, 5).forEach((item, index) => {
+          const li = document.createElement('li');
+          li.className = 'priority-item';
+          li.innerHTML = `<span class="priority-num">${index + 1}</span> ${item}`;
+          priorityList.appendChild(li);
+        });
+
+        // DYNAMIC EXPECTED EFFECTS
+        const effectList = document.getElementById('effectList');
+        effectList.innerHTML = '';
+        const effects = [];
+
+        if (reservation === 'unused' || talktalk === 'unused') {
+          effects.push("비대면 예약 및 간편 문의로 이탈율 30% 감소");
+        } else {
+          effects.push("스마트채널 정밀 제어로 실 예약 전환율 15% 추가 개선");
+        }
+        
+        if (coupon === 'unused') {
+          effects.push("첫 유입용 쿠폰 도입 시 신규 매출 24% 견인");
+        } else {
+          effects.push("단골 등급별 혜택 정기 분배로 단골 재방문율 향상");
+        }
+
+        if (blogReviewsCount < 100 || visitorReviewsCount < 300) {
+          effects.push("신인도 높은 고품질 고객 리뷰 기반 플레이스 상단 노출 가점 확보");
+        } else {
+          effects.push("지역 최고의 랜드마크 브랜드로 인지 상위 1% 굳히기");
+        }
+
+        effects.push("대표 검색어 최적화 배치를 통한 네이버 통합 검색 포착 빈도 극대화");
+
+        effects.forEach(eff => {
+          const li = document.createElement('li');
+          li.className = 'effect-item';
+          li.innerHTML = `<span class="effect-check">✓</span> ${eff}`;
+          effectList.appendChild(li);
+        });
+
+        // Toggle Views smoothly
+        placeholderView.style.display = 'none';
+        reportLayout.style.display = 'block';
+
+        // Trigger gauge counter animation!
+        animateScoreCount(score);
+
+        // Smoothly scroll down to the generated report
+        reportLayout.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 1800);
+    }
+
+    // High-Fidelity Standalone Canvas Drawing for PNG Export (No external CDN!)
+    function exportToPNG() {
+      const bizName = document.getElementById('reportBizName').textContent;
+      const targetArea = document.getElementById('reportTargetArea').textContent;
+      const industry = document.getElementById('reportIndustry').textContent;
+      const dateStr = document.getElementById('reportDate').textContent;
+      const scoreNum = parseInt(document.getElementById('scoreNumber').textContent) || 0;
+      
+      const scoreGradeNode = document.getElementById('scoreGrade').cloneNode(true);
+      const starsSymbol = scoreGradeNode.textContent.trim() || '★★★★★';
+
+      const opinionText = document.getElementById('opinionText').textContent;
+
+      // 1. Create offline canvas high resolution for pixel perfection (2x Scale for crispy Retina output)
+      const canvas = document.createElement('canvas');
+      const width = 1000;
+      const height = 1550;
+      const dpr = 2; // high resolution scaler
+      
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      
+      // Draw smooth luxury warm-gray background
+      ctx.fillStyle = '#F5F5F3';
+      ctx.fillRect(0, 0, width, height);
+
+      // Top Header Dark charcoal Banner
+      ctx.fillStyle = '#1F2937';
+      ctx.fillRect(0, 0, width, 180);
+
+      // Top Banner Bronze Accent Line
+      ctx.fillStyle = '#8B7355';
+      ctx.fillRect(0, 175, width, 5);
+
+      // Header Text
+      ctx.fillStyle = '#8B7355';
+      ctx.font = 'bold 12px "Pretendard Variable", sans-serif';
+      ctx.fillText('PREMIUM PLACE AI DIAGNOSTIC SYSTEM', 50, 55);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 30px "Pretendard Variable", sans-serif';
+      ctx.fillText('네이버 플레이스 AI 진단 리포트', 50, 98);
+
+      ctx.fillStyle = '#9CA3AF';
+      ctx.font = 'medium 14px "Pretendard Variable", sans-serif';
+      ctx.fillText('실시간 알고리즘 분석 및 채널 최적화 처방 진단서', 50, 135);
+
+      // Info Table Grid (2-columns)
+      ctx.fillStyle = '#ffffff';
+      // Rounded card shape
+      drawRoundedRect(ctx, 50, 210, 900, 110, 16, true, true, '#ffffff', '#E5E7EB', 1);
+
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 24px "Pretendard Variable", sans-serif';
+      ctx.fillText(bizName, 80, 258);
+
+      ctx.fillStyle = '#6B7280';
+      ctx.font = 'bold 14px "Pretendard Variable", sans-serif';
+      ctx.fillText('지역  ', 80, 295);
+      ctx.fillStyle = '#111827';
+      ctx.fillText(targetArea, 120, 295);
+
+      ctx.fillStyle = '#6B7280';
+      ctx.fillText('업종  ', 380, 295);
+      ctx.fillStyle = '#111827';
+      ctx.fillText(industry, 420, 295);
+
+      ctx.fillStyle = '#6B7280';
+      ctx.fillText('진단일시  ', 680, 295);
+      ctx.fillStyle = '#111827';
+      ctx.fillText(dateStr, 745, 295);
+
+      // Score display card - Capping score at 100 (Matching UI score display with no circular gauge)
+      drawRoundedRect(ctx, 50, 340, 900, 140, 16, true, true, '#ffffff', '#E5E7EB', 1);
+
+      ctx.fillStyle = '#6B7280';
+      ctx.font = 'bold 15px "Pretendard Variable", sans-serif';
+      ctx.fillText('종합 진단 점수', 80, 420);
+
+      // Huge Score number: e.g. "100 / 100"
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 56px "Pretendard Variable", sans-serif';
+      ctx.fillText(`${scoreNum}`, 240, 427);
+      const scoreNumWidth = ctx.measureText(`${scoreNum}`).width;
+
+      ctx.fillStyle = '#6B7280';
+      ctx.font = 'medium 20px "Pretendard Variable", sans-serif';
+      ctx.fillText(' / 100', 240 + scoreNumWidth, 420);
+
+      // Status Badge drawn dynamically next to the score
+      let badgeText = '개선 필요';
+      let badgeTextCol = '#B91C1C';
+      let badgeBgCol = '#FEE2E2';
+      let badgeBdrCol = '#FCA5A5';
+
+      if (scoreNum >= 35) {
+        badgeText = '양호';
+        badgeTextCol = '#166534';
+        badgeBgCol = '#DCFCE7';
+        badgeBdrCol = '#BBF7D0';
+      } else if (scoreNum >= 25) {
+        badgeText = '보통';
+        badgeTextCol = '#A16207';
+        badgeBgCol = '#FEF9C3';
+        badgeBdrCol = '#FEF08A';
+      }
+
+      const badgeX = 520;
+      const badgeW = 90;
+      const badgeH = 34;
+      drawRoundedRect(ctx, badgeX, 393, badgeW, badgeH, 17, true, true, badgeBgCol, badgeBdrCol, 1);
+
+      ctx.fillStyle = badgeTextCol;
+      ctx.font = 'bold 14px "Pretendard Variable", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(badgeText, badgeX + badgeW / 2, 415);
+      ctx.textAlign = 'left'; // Restore text align
+
+      // Star Symbols
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 18px "Pretendard Variable", sans-serif';
+      ctx.fillText(starsSymbol, 640, 418);
+
+      // Section Title: Detailed Item Status
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 20px "Pretendard Variable", sans-serif';
+      ctx.fillText('핵심 구성 항목 진단 평가', 50, 525);
+
+      // Draw 6 grid cards
+      const items = [
+        { name: '1. 네이버 예약 연동', id: 'badgeReservation', fId: 'feedbackReservation' },
+        { name: '2. 네이버 톡톡 상담', id: 'badgeTalkTalk', fId: 'feedbackTalkTalk' },
+        { name: '3. 네이버 쿠폰 혜택', id: 'badgeCoupon', fId: 'feedbackCoupon' },
+        { name: '4. 가상안심번호 설정', id: 'badgeSafeNum', fId: 'feedbackSafeNum' },
+        { name: '5. 블로그 리뷰 규모', id: 'badgeBlog', fId: 'feedbackBlog' },
+        { name: '6. 영수증 방문자 리뷰', id: 'badgeVisitor', fId: 'feedbackVisitor' }
+      ];
+
+      const gridX = 50;
+      const gridY = 550;
+      const cardW = 435;
+      const cardH = 120;
+      const gap = 30;
+
+      items.forEach((item, index) => {
+        const row = Math.floor(index / 2);
+        const col = index % 2;
+        const x = gridX + col * (cardW + gap);
+        const y = gridY + row * (cardH + gap);
+        
+        // Grab values from current DOM state
+        const badgeNode = document.getElementById(item.id);
+        const feedbackNode = document.getElementById(item.fId);
+        const statusText = badgeNode.textContent.trim();
+        const feedbackText = feedbackNode.textContent.trim();
+
+        // Check color theme
+        let badgeColor = '#166534';
+        let badgeBg = '#DCFCE7';
+        let badgeBorder = '#BBF7D0';
+        
+        if (statusText.includes('보통') || statusText.includes('개선중') || statusText.includes('개선 필요') && item.id === 'badgeSafeNum') {
+          badgeColor = '#A16207';
+          badgeBg = '#FEF9C3';
+          badgeBorder = '#FEF08A';
+        } else if (statusText.includes('개선 필요') || statusText.includes('부족')) {
+          badgeColor = '#B91C1C';
+          badgeBg = '#FEE2E2';
+          badgeBorder = '#FCA5A5';
+        }
+
+        // Draw card background
+        drawRoundedRect(ctx, x, y, cardW, cardH, 16, true, true, '#ffffff', '#E5E7EB', 1);
+
+        // Draw item title
+        ctx.fillStyle = '#111827';
+        ctx.font = 'bold 15px "Pretendard Variable", sans-serif';
+        ctx.fillText(item.name, x + 20, y + 36);
+
+        // Draw custom badge
+        const badgeWidth = statusText.length * 10 + 26;
+        const badgeX = x + cardW - badgeWidth - 20;
+        drawRoundedRect(ctx, badgeX, y + 18, badgeWidth, 24, 12, true, true, badgeBg, badgeBorder, 1);
+        
+        // Draw bullet point inside badge
+        ctx.fillStyle = badgeColor;
+        ctx.beginPath();
+        ctx.arc(badgeX + 12, y + 30, 3, 0, 2 * Math.PI);
+        ctx.fill();
+
+        ctx.fillStyle = badgeColor;
+        ctx.font = 'bold 11px "Pretendard Variable", sans-serif';
+        ctx.fillText(statusText, badgeX + 20, y + 34);
+
+        // Draw feedback text with wrapper
+        ctx.fillStyle = '#4B5563';
+        ctx.font = 'medium 12px "Pretendard Variable", sans-serif';
+        drawWrappedKoreanText(ctx, feedbackText, x + 20, y + 68, cardW - 40, 18);
+      });
+
+      // AI Comprehensive Opinion Section Card
+      const opinionY = 1010;
+      drawRoundedRect(ctx, 50, opinionY, 900, 180, 24, true, true, '#FAF9F6', '#E5E1D8', 1);
+      
+      ctx.fillStyle = '#8B7355';
+      ctx.font = 'bold 16px "Pretendard Variable", sans-serif';
+      ctx.fillText('네이버 플레이스 AI 전문가 종합 분석 의견', 80, opinionY + 40);
+
+      ctx.fillStyle = '#4B5563';
+      ctx.font = 'bold 13.5px "Pretendard Variable", sans-serif';
+      drawWrappedKoreanText(ctx, opinionText, 80, opinionY + 75, 840, 24);
+
+      // Bottom Insight Priority & Expected Effects (Left & Right Boxes)
+      const insightsY = 1220;
+      const boxW = 435;
+      const boxH = 220;
+      
+      // Left Box: Priorities
+      drawRoundedRect(ctx, 50, insightsY, boxW, boxH, 16, true, true, '#ffffff', '#E5E7EB', 1);
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 16px "Pretendard Variable", sans-serif';
+      ctx.fillText('최우선순위 개선 액션 플랜', 75, insightsY + 40);
+
+      const priorityNodes = document.querySelectorAll('#priorityList li');
+      priorityNodes.forEach((node, i) => {
+        const itemY = insightsY + 75 + i * 32;
+        // Circle background for index
+        ctx.fillStyle = i === 0 ? '#8B7355' : i === 1 ? '#a38c70' : '#c0b29f';
+        ctx.beginPath();
+        ctx.arc(85, itemY - 4, 9, 0, 2 * Math.PI);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px "Pretendard Variable", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${i + 1}`, 85, itemY - 0.5);
+        
+        ctx.fillStyle = '#4B5563';
+        ctx.font = 'bold 13px "Pretendard Variable", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(node.textContent.replace(/^\d+\s+/, ''), 105, itemY);
+      });
+
+      // Right Box: Expected effects
+      drawRoundedRect(ctx, 515, insightsY, boxW, boxH, 16, true, true, '#ffffff', '#E5E7EB', 1);
+      ctx.fillStyle = '#111827';
+      ctx.font = 'bold 16px "Pretendard Variable", sans-serif';
+      ctx.fillText('기대 개선 효과 및 지표 변화', 540, insightsY + 40);
+
+      const effectNodes = document.querySelectorAll('#effectList li');
+      effectNodes.forEach((node, i) => {
+        const itemY = insightsY + 75 + i * 32;
+        
+        // Light Green Check Bullet
+        ctx.fillStyle = '#DCFCE7';
+        ctx.beginPath();
+        ctx.arc(550, itemY - 4, 8, 0, 2 * Math.PI);
+        ctx.fill();
+
+        ctx.fillStyle = '#166534';
+        ctx.font = 'bold 10px "Pretendard Variable", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('✓', 550, itemY - 1);
+        
+        ctx.fillStyle = '#4B5563';
+        ctx.font = 'bold 13px "Pretendard Variable", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(node.textContent.replace(/^✓\s+/, ''), 570, itemY);
+      });
+
+      // Footer brand tag
+      ctx.fillStyle = '#6B7280';
+      ctx.font = 'medium 11px "Pretendard Variable", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('본 리포트는 DY 플레이스 AI 정밀 채널 알고리즘 분석기로 자동 분석된 컨설팅 자산입니다.', width/2, height - 60);
+      ctx.fillStyle = '#E5E7EB';
+      ctx.fillRect(50, height - 40, width - 100, 1);
+
+      // Create download trigger anchor
+      const link = document.createElement('a');
+      link.download = `${bizName}_네이버플레이스_AI진단리포트.png`;
+      link.href = canvas.toDataURL('image/png', 1.0);
+      link.click();
+    }
+
+    // Helper: Rounded Rectangle Drawer for Canvas
+    function drawRoundedRect(ctx, x, y, width, height, radius, fill, stroke, fillStyle, strokeStyle, lineWidth) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height - radius);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+      
+      if (fill) {
+        ctx.fillStyle = fillStyle || '#ffffff';
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = strokeStyle || '#e2e8f0';
+        ctx.lineWidth = lineWidth || 1;
+        ctx.stroke();
+      }
+    }
+
+    // Helper: Korean Wrapping on Canvas
+    function drawWrappedKoreanText(ctx, text, x, y, maxWidth, lineHeight) {
+      let chars = Array.from(text);
+      let line = '';
+      let currentY = y;
+      
+      for (let n = 0; n < chars.length; n++) {
+        if (chars[n] === '\n') {
+          ctx.fillText(line, x, currentY);
+          line = '';
+          currentY += lineHeight;
+          continue;
+        }
+        let testLine = line + chars[n];
+        let metrics = ctx.measureText(testLine);
+        let testWidth = metrics.width;
+        if (testWidth > maxWidth) {
+          ctx.fillText(line, x, currentY);
+          line = chars[n];
+          currentY += lineHeight;
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line, x, currentY);
+      return currentY;
+    }
+  </script>
+</body>
+</html>
